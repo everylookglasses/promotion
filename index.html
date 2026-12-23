@@ -1,0 +1,45 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>โปรตัดแว่นใหม่ ฟรีทุกกรอบ</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#123a63;--navy:#12406d;--line:#cbd9e7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1a29;--card:#14283e;--ink:#e3eefa;--navy:#1d5288;--line:#2c4866;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1a29;--card:#14283e;--ink:#e3eefa;--navy:#1d5288;--line:#2c4866;color-scheme:dark}
+*{box-sizing:inherit}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Prompt,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:12px}
+#timer{background:var(--navy);color:#fff;border-radius:18px;text-align:center;padding:12px;margin-bottom:12px}
+#clock{display:flex;justify-content:center;gap:8px;margin-top:6px}
+#clock span{background:#fff;color:#12406d;border-radius:10px;min-width:64px;padding:4px;font-size:.75rem}
+#clock b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums}
+#poster{width:100%;display:block;border-radius:14px}
+#admin{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+h2{font-size:1.1rem;margin:0}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,button{font:inherit;max-width:100%}
+input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{padding:10px 16px;border:0;border-radius:99px;background:var(--navy);color:#fff;margin-top:10px;cursor:pointer}
+button:disabled{opacity:.5}
+</style></head><body><main>
+<section id="timer" hidden><div id="label">โปรโมชั่นจะหมดในอีก</div><div id="clock">
+<span><b id="d">0</b>วัน</span><span><b id="h">00</b>ชั่วโมง</span><span><b id="m">00</b>นาที</span><span><b id="s">00</b>วินาที</span></div></section>
+<img id="poster" src="poster.jpg" alt="ตัดแว่นใหม่ ฟรีทุกกรอบ พร้อมเลนส์ตามค่าสายตา Set 1 ราคา 1,690 Set 2 ราคา 1,990 Set 3 ราคา 2,190 บาท">
+</main><script>
+const $=i=>document.getElementById(i);let end=0;
+function tick(){
+ $('timer').hidden=!end;if(!end)return;
+ const left=Math.max(0,Math.floor((end-Date.now())/1000));
+ $('label').textContent=left?'โปรโมชั่นจะหมดในอีก':'หมดเวลาโปรโมชั่นแล้ว';
+ $('clock').hidden=!left;$('d').textContent=Math.floor(left/86400);
+ [['h',left/3600%24],['m',left/60%60],['s',left%60]].forEach(([i,v])=>$(i).textContent=String(Math.floor(v)).padStart(2,'0'));
+}
+async function load(){
+ try{
+  const d=await (await fetch('promo.json?t='+Date.now(),{cache:'no-store'})).json();
+  if($('poster').getAttribute('src')!==d.image)$('poster').src=d.image;
+  end=d.endAt;tick();
+ }catch(e){}
+}
+load();setInterval(tick,1000);setInterval(load,60000);
+</script></body></html>

@@ -1,0 +1,67 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>แอดมินโปรโมชั่น</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#123a63;--navy:#12406d;--line:#cbd9e7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1a29;--card:#14283e;--ink:#e3eefa;--navy:#1d5288;--line:#2c4866;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1a29;--card:#14283e;--ink:#e3eefa;--navy:#1d5288;--line:#2c4866;color-scheme:dark}
+*{box-sizing:inherit}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Prompt,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:12px}
+#timer{background:var(--navy);color:#fff;border-radius:18px;text-align:center;padding:12px;margin-bottom:12px}
+#clock{display:flex;justify-content:center;gap:8px;margin-top:6px}
+#clock span{background:#fff;color:#12406d;border-radius:10px;min-width:64px;padding:4px;font-size:.75rem}
+#clock b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums}
+#poster{width:100%;display:block;border-radius:14px}
+#admin{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+h2{font-size:1.1rem;margin:0}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,button{font:inherit;max-width:100%}
+input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{padding:10px 16px;border:0;border-radius:99px;background:var(--navy);color:#fff;margin-top:10px;cursor:pointer}
+button:disabled{opacity:.5}
+</style></head><body><main><section id="admin">
+<h2>แก้ไขโปรโมชั่น</h2>
+<label for="owner">ชื่อผู้ใช้ GitHub</label><input id="owner" autocapitalize="off">
+<label for="repo">ชื่อ Repository</label><input id="repo" autocapitalize="off">
+<label for="token">Token (รหัสผู้ดูแล)</label><input id="token" type="password">
+<label for="file">รูปใหม่ (ไม่เลือก = ใช้รูปเดิม)</label><input type="file" id="file" accept="image/*">
+<label for="end">สิ้นสุดเมื่อ (เวลาไทย, เว้นว่าง = ใช้ค่าเดิม)</label><input type="datetime-local" id="end">
+<button type="button" id="today">คืนนี้ 23:59</button>
+<button type="button" id="save">บันทึก</button>
+<p id="msg" role="status"></p>
+</section></main><script>
+const $=i=>document.getElementById(i),keys=['owner','repo','token'];
+$('owner').value=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
+$('repo').value=location.pathname.split('/').length>2?location.pathname.split('/')[1]:'';
+keys.forEach(k=>$(k).value=localStorage.getItem('promo_'+k)||$(k).value);
+$('today').onclick=()=>$('end').value=new Date(Date.now()+7*36e5).toISOString().slice(0,10)+'T23:59';
+async function api(path,body){
+ const r=await fetch(`https://api.github.com/repos/${$('owner').value.trim()}/${$('repo').value.trim()}/contents/${path}`,{
+  method:body?'PUT':'GET',cache:'no-store',
+  headers:{Authorization:'Bearer '+$('token').value.trim(),Accept:'application/vnd.github+json'},
+  body:body&&JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status+' '+(await r.json()).message);
+ return r.json();
+}
+async function shrink(file){
+ const img=await createImageBitmap(file),k=Math.min(1,1400/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',.88).split(',')[1];
+}
+$('save').onclick=async()=>{
+ $('save').disabled=true;$('msg').textContent='กำลังบันทึก…';
+ try{
+  const cur=await api('promo.json'),data=JSON.parse(atob(cur.content));
+  const f=$('file').files[0];
+  if(f){const name='promo-'+Date.now()+'.jpg';await api(name,{message:'new image',content:await shrink(f)});data.image=name;}
+  if($('end').value)data.endAt=Date.parse($('end').value+':00+07:00');
+  await api('promo.json',{message:'update promo',content:btoa(JSON.stringify(data)),sha:cur.sha});
+  keys.forEach(k=>localStorage.setItem('promo_'+k,$(k).value.trim()));
+  $('file').value='';$('msg').textContent='บันทึกแล้ว รอ 1-2 นาทีแล้วรีเฟรชหน้าลูกค้า';
+ }catch(e){$('msg').textContent='บันทึกไม่สำเร็จ: '+e.message;}
+ $('save').disabled=false;
+};
+</script></body></html>
