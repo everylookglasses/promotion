@@ -21,10 +21,13 @@ input,button{font:inherit;max-width:100%}
 input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 button{padding:10px 16px;border:0;border-radius:99px;background:var(--navy);color:#fff;margin-top:10px;cursor:pointer}
 button:disabled{opacity:.5}
+#note{text-align:center;font-weight:700;font-size:1.2rem;background:var(--card);border:2px dashed var(--navy);border-radius:14px;padding:10px;margin:12px 0}
 </style></head><body><main>
+<img id="poster" src="poster.jpg" alt="ตัดแว่นใหม่ ฟรีทุกกรอบ พร้อมเลนส์ตามค่าสายตา Set 1 ราคา 1,690 Set 2 ราคา 1,990 Set 3 ราคา 2,190 บาท">
+<p id="note">✓ เลือกกรอบได้ทุกแบบ</p>
 <section id="timer" hidden><div id="label">โปรโมชั่นจะหมดในอีก</div><div id="clock">
 <span><b id="d">0</b>วัน</span><span><b id="h">00</b>ชั่วโมง</span><span><b id="m">00</b>นาที</span><span><b id="s">00</b>วินาที</span></div></section>
-<img id="poster" src="poster.jpg" alt="ตัดแว่นใหม่ ฟรีทุกกรอบ พร้อมเลนส์ตามค่าสายตา Set 1 ราคา 1,690 Set 2 ราคา 1,990 Set 3 ราคา 2,190 บาท">
+
 </main><script>
 const $=i=>document.getElementById(i);let end=0;
 function tick(){
